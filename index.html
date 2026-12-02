@@ -115,7 +115,7 @@ const CONFIG = {
   commentsDraw: true,      // comments also get drawn (after gift senders)
   oneCommentDrawPerUser: true,
   maxQueue: 30,
-  zoom: 1.0                // 1 = full width; bigger = more close-up (try 1.2)
+  zoom: 0.8                // smaller = wider view; bigger = more close-up
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -132,11 +132,13 @@ bg.src = BG_SRC; head.src = HEAD_SRC;
 const cv = $('c'), ctx = cv.getContext('2d');
 let W, H, DPR, S, OX, OY;
 function resize() {
+  window.__camReset = 1;
   DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
   cv.width = W * DPR; cv.height = H * DPR;
   // fit the whole machine width on screen (no side crop)
-  const viewW = BGW / CONFIG.zoom;
-  S = W / viewW;
+  // show the whole machine: fit by width (portrait) or by height (landscape)
+  const viewW = BGW / CONFIG.zoom, viewH = (BGH * 0.72) / CONFIG.zoom;
+  S = Math.min(W / viewW, H / viewH);
   OX = W / 2 - (BGW / 2) * S;
   const bgH = BGH * S;
   const want = H * 0.40 - PEN.y * S;
@@ -440,6 +442,8 @@ function frame(now) {
   // soft blurred backdrop so no empty space above/below
   if (bg.complete) { const cs = Math.max(W / BGW, H / BGH); ctx.drawImage(bg, (W - BGW*cs)/2, (H - BGH*cs)/2, BGW*cs, BGH*cs); ctx.fillStyle = 'rgba(15,10,6,.62)'; ctx.fillRect(0, 0, W, H); }
   // camera
+  if (window.__camReset) { cam.init = 0; window.__camReset = 0; }
+  if (!cam.init) { const c0 = focusPt('centre'); cam.x = c0[0]; cam.y = c0[1]; cam.init = 1; }
   const ct = camTarget(now), kk = Math.min(1, dt * (ct.snap ? 9 : 2.5));
   cam.z += (ct.z - cam.z) * kk; cam.x += (ct.x - cam.x) * kk; cam.y += (ct.y - cam.y) * kk; cam.r += (ct.r - cam.r) * kk;
   cam.shake *= Math.pow(0.02, dt);
