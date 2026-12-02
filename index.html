@@ -579,7 +579,8 @@ function connectDirect() {
   const user = store.get('user').replace(/^@/, '').trim(), key = store.get('key').trim(), sid = store.get('sid').trim(), idc = store.get('idc').trim();
   if (!user || !key) { logLine('Settings mein username aur Euler key daalein'); openSettings(); return; }
   let url = 'wss://ws.eulerstream.com?uniqueId=' + encodeURIComponent(user) + '&apiKey=' + encodeURIComponent(key);
-  if (sid && !noSid) url += '&sessionId=' + encodeURIComponent(sid) + (idc ? '&ttTargetIdc=' + encodeURIComponent(idc) : '');
+  // Euler rule: sessionId and ttTargetIdc must always be sent together
+  if (sid && !noSid) url += '&sessionId=' + encodeURIComponent(sid) + '&ttTargetIdc=' + encodeURIComponent(idc || 'useast1a');
   logLine('Connecting to @' + user + '...');
   try { dws && dws.close(); } catch (e) {}
   dws = new WebSocket(url);
